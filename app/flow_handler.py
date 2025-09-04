@@ -217,7 +217,7 @@ Debes esperar el tiempo completo antes de volver a participar.
             print(f"[DEBUG] ✅ Mensaje de bienvenida enviado a {phone_number}")
             
             # PASO 2: Video promocional
-            video_path = "/root/whatsapp-cloud/22_SEPT_BOT_WHATSAPP.mp4"
+            video_path = "/root/amstel_bot/whatsapp-cloud/22 SEPT BOT_MEDIUM.mp4"
             
             if os.path.exists(video_path):
                 print(f"[DEBUG] 🎥 Enviando video promocional a {phone_number}")

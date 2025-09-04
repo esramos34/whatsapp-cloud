@@ -23,8 +23,8 @@ class PhotoValidator:
     
     def __init__(self):
         """Inicializar el validador"""
-        self.logo_model_path = "/root/yolov8-detection/models/amstel_logo.pt"
-        self.person_model_path = "/root/yolov8-detection/yolov8n.pt"
+        self.logo_model_path = "models/amstel_yolov8n_best_20250904_101047.pt"
+        self.person_model_path = "yolov8n.pt"  # Modelo estándar de YOLOv8
         
         # Cargar modelo preentrenado para detección de personas
         logger.info("Cargando modelo YOLOv8 para detección de personas...")
@@ -33,7 +33,15 @@ class PhotoValidator:
             logger.info("✅ Modelo de personas cargado exitosamente")
         except Exception as e:
             logger.error(f"❌ Error cargando modelo de personas: {e}")
-            self.person_model = None
+            # Intentar con weights_only=False para compatibilidad con PyTorch 2.8
+            try:
+                import torch
+                torch.hub.set_dir('.')
+                self.person_model = YOLO(self.person_model_path)
+                logger.info("✅ Modelo de personas cargado exitosamente (segundo intento)")
+            except Exception as e2:
+                logger.error(f"❌ Error definitivo cargando modelo de personas: {e2}")
+                self.person_model = None
         
         # Cargar modelo personalizado para logo
         if os.path.exists(self.logo_model_path):
@@ -43,7 +51,15 @@ class PhotoValidator:
                 logger.info("✅ Modelo de logo cargado exitosamente")
             except Exception as e:
                 logger.error(f"❌ Error cargando modelo de logo: {e}")
-                self.logo_model = None
+                # Intentar con configuración alternativa para PyTorch 2.8
+                try:
+                    import torch
+                    torch.hub.set_dir('.')
+                    self.logo_model = YOLO(self.logo_model_path)
+                    logger.info("✅ Modelo de logo cargado exitosamente (segundo intento)")
+                except Exception as e2:
+                    logger.error(f"❌ Error definitivo cargando modelo de logo: {e2}")
+                    self.logo_model = None
         else:
             logger.warning(f"⚠️ Modelo de logo no encontrado en: {self.logo_model_path}")
             self.logo_model = None
